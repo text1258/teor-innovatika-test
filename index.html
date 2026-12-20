@@ -2,7 +2,7 @@
 <title>Тренажёр по теоретической инноватике</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=PT+Mono&family=Rubik+Mono+One&display=swap">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: одна колонка до 760px; шапка с кругом и полосой прогресса, ниже карточка вопроса и навигация */
@@ -231,38 +231,70 @@ table.data th{background:var(--sunken);font-weight:600;font-size:12.5px}
   .score{font-size:40px}
 }
 .round-sql,.mi-sql{display:none!important}
-/* Тема «Тетрадь в клетку» / тёмная — «школьная доска» */
+/* Тема «Экзаменационный билет» */
 :root{
-  --bg:#F7F8F4; --grid:#DCE6EE; --surface:#FFFFFF; --sunken:#F1F4F7; --line:#C9D3DC; --fg:#1D2733; --muted:#5E6B78;
-  --accent:#2347A6; --accent-ink:#FFFFFF; --accent-soft:#E7EDFB; --margin:#E8A0A0;
-  --ok:#1E7B3C; --ok-soft:#E6F3EA; --bad:#C62828; --bad-soft:#FBE7E7; --maybe:#8A6A12; --maybe-soft:#F6EED5;
-  --font-display:"IBM Plex Sans",Arial,sans-serif; --font-body:"IBM Plex Sans",Arial,sans-serif; --font-mono:"IBM Plex Mono",Consolas,monospace;
+  --bg:#E3E6E0; --surface:#FFFFFD; --sunken:#EEF0EB; --line:#D3D7CF; --fg:#1E2227; --muted:#676E76;
+  --accent:#2E3A8F; --accent-ink:#FFFFFF; --accent-soft:#E7E9F7;
+  --ok:#1D7A49; --ok-soft:#E3F2E8; --bad:#C0392B; --bad-soft:#FAE5E1; --maybe:#8A6A12; --maybe-soft:#F6EED5;
+  --c1:#F3B7A4; --c2:#A6DAC3; --c3:#C6BCEB; --c4:#F1DA7C;
+  --font-display:"Onest",Arial,sans-serif; --font-body:"Onest",Arial,sans-serif; --font-mono:"PT Mono",Consolas,monospace;
+  --font-stamp:"Rubik Mono One","Onest",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#1F2E27; --grid:#2B3D34; --surface:#22332B; --sunken:#2A3D33; --line:#4C6357; --fg:#EEF2EA; --muted:#A9B8AE;
-    --accent:#F4E7A1; --accent-ink:#1F2E27; --accent-soft:#3A4A3A; --margin:#B86B6B;
-    --ok:#9FE0A9; --ok-soft:#28402F; --bad:#FF9C8F; --bad-soft:#4A2E2A; --maybe:#F0CF6A; --maybe-soft:#3E3A22;
+    --bg:#14171C; --surface:#1F232A; --sunken:#272C34; --line:#353B45; --fg:#ECEEF1; --muted:#9CA3AD;
+    --accent:#A3ADFF; --accent-ink:#14171C; --accent-soft:#2B3050;
+    --ok:#7FD6A2; --ok-soft:#1D3328; --bad:#FF8E7E; --bad-soft:#3D2420; --maybe:#F0CF6A; --maybe-soft:#3E3A22;
+    --c1:#C98774; --c2:#6FB39A; --c3:#9A8FD6; --c4:#CDB65A;
   }
 }
-body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
-.top{background:var(--surface);border-bottom:1px solid var(--line)}
-.card{position:relative;border:1px solid var(--line);border-radius:2px;box-shadow:0 2px 0 var(--line);padding-left:58px!important;
-  background:linear-gradient(90deg,transparent 40px,var(--margin) 40px,var(--margin) 41px,transparent 41px),var(--surface)}
-.panel,.menu-item,.row{border-radius:2px}
-.qtext{font-weight:600;font-size:19px;line-height:1.45}
-.qnum{color:var(--bad);font-family:var(--font-mono)}
-.tag{background:none;border:1px solid currentColor;border-radius:2px;color:var(--accent);font-weight:500}
-.opt,.mrow,.ord-item,.legend,.ord-empty{border-radius:2px}
-.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
-.btn,.letbtn,.vbtn{border-radius:2px}
-.btn.primary{box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.brand-mark{border-radius:2px;background:none;color:var(--bad);border:2px solid var(--bad);font-family:var(--font-mono)}
-.brand-name{font-weight:600}
-.seg::before{border-radius:0;height:9px;border:1px solid var(--line)}
-.seg.cur::before{height:9px;outline:2px solid var(--accent);outline-offset:1px}
-.fb-v{display:inline-block;transform:rotate(-2deg);font-size:22px;font-weight:700}
-.blabel,.fb-h,.sec-h{letter-spacing:.08em}
+.top{background:var(--surface);border-bottom:1px dashed var(--line)}
+.brand-mark{background:var(--accent);color:var(--accent-ink);border-radius:4px;font-family:var(--font-stamp);font-size:11px;letter-spacing:.02em}
+.brand-name{font-weight:700;letter-spacing:-.01em}
+
+/* билет */
+.card{--chc:var(--c1);position:relative;overflow:hidden;border:0;border-radius:10px;padding:22px 22px 22px 128px;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 26px -18px rgba(20,25,35,.45)}
+.card.ch2{--chc:var(--c2)} .card.ch3{--chc:var(--c3)} .card.ch4{--chc:var(--c4)}
+.card.is-ok,.card.is-bad{border:0}
+.card::before,.card::after{content:"";position:absolute;left:96px;width:22px;height:22px;border-radius:50%;background:var(--bg);transform:translateX(-50%);z-index:1}
+.card::before{top:-11px} .card::after{bottom:-11px}
+.stub{position:absolute;left:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:repeating-radial-gradient(circle at 0 0,transparent 0 6px,rgba(255,255,255,.25) 6px 7px),var(--chc);color:#1E2227}
+.stub::after{content:"";position:absolute;right:-1px;top:14px;bottom:14px;width:2px;
+  background:radial-gradient(circle,var(--bg) 1.6px,transparent 2px) 0 0/2px 9px repeat-y}
+.stub-n{font-family:var(--font-stamp);font-size:32px;line-height:1}
+.stub-l{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;opacity:.8}
+.card .qnum{display:none}
+.tag{background:none;border:0;padding:0;border-radius:0;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;color:var(--accent)}
+.tag::after{content:" ·";color:var(--muted)}
+.qtext{font-weight:600;font-size:20px;line-height:1.4;letter-spacing:-.01em}
+.opt,.mrow,.ord-item,.legend,.ord-empty{border-radius:8px}
+.btn,.letbtn,.vbtn{border-radius:8px}
+.menu-item,.row,.panel{border-radius:10px}
+
+/* печать */
+.fb-v{display:inline-block;justify-self:start;font-family:var(--font-stamp);font-weight:400;font-size:17px;text-transform:uppercase;letter-spacing:.04em;
+  padding:7px 14px;margin:4px 0 6px 4px;border:3px solid currentColor;border-radius:8px;box-shadow:inset 0 0 0 2px var(--surface),inset 0 0 0 4px currentColor;
+  transform:rotate(-4deg);opacity:.88;
+  -webkit-mask-image:repeating-linear-gradient(115deg,#000 0 3px,rgba(0,0,0,.7) 3px 4px,#000 4px 9px);mask-image:repeating-linear-gradient(115deg,#000 0 3px,rgba(0,0,0,.7) 3px 4px,#000 4px 9px)}
+
+/* полоса прогресса — корешки билетов в цветах глав */
+.seg::before{height:10px;border-radius:2px}
+.seg.c1:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c1) 55%,var(--sunken))}
+.seg.c2:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c2) 55%,var(--sunken))}
+.seg.c3:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c3) 55%,var(--sunken))}
+.seg.c4:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c4) 55%,var(--sunken))}
+.seg.cur::before{height:18px;box-shadow:0 0 0 2px var(--accent)}
+
+@media (max-width:600px){
+  .card{padding:0 16px 18px}
+  .card::before,.card::after{display:none}
+  .stub{position:static;flex-direction:row;width:auto;justify-content:flex-start;gap:12px;margin:0 -16px 4px;padding:12px 16px;border-bottom:2px dotted var(--bg)}
+  .stub::after{display:none}
+  .stub-n{font-size:24px}
+}
+
 
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
 </style>
@@ -341,7 +373,7 @@ const SECT1 = [
 ];
 const Q1 = [
 {"n":1,"t":"s","q":"В чём заключается основной процесс замещения капиталов в национальном богатстве при инновационной экономике?","o":["+Физический и природный капитал уступает место человеческому","-Человеческий капитал уступает место физическому и природному","-Частные вложения на всех стадиях вытесняются бюджетными","-Иностранные инвестиции вытесняются отечественными вложениями"],"ord":[3,0,2,1],"ex":"Главный процесс замещения капиталов в инновационной экономике — замена физического и природного капитала в национальном богатстве человеческим капиталом. Замещение идёт и по этапам инновационного процесса: финансирование переходит от государства к частным инвесторам, затем к крупным компаниям и в итоге к конечному потребителю."},
-{"n":2,"t":"p","q":"Установите соответствие между стадией развития экономики и содержанием нововведений, характерным для неё.","pairs":[["Прединдустриальная экономика","Появление принципиально новых продуктов"],["Индустриальная экономика","Новые товары, технологии и рынки сбыта"],["Информационная экономика","Удовлетворение возникающих у людей запросов"],["Экономика, основанная на знаниях","Создание новой ценности и новой выгоды"]],"extra":["Снижение издержек за счёт автоматизации"],"left":[0,1,2,3],"right":[3,4,1,0,2],"ex":"Прединдустриальная экономика — принципиально новые продукты (например, синтетическое волокно и пластмассы). Индустриальная — новые товары, технологии и рынки на фоне роста производительности труда. Информационная — удовлетворение новых потребностей людей. Экономика знаний — создание новой ценности и выгоды. «Снижение издержек за счёт автоматизации» — лишний вариант."},
+{"n":2,"t":"p","q":"Установите соответствие между стадией развития экономики и содержанием нововведений, характерным для неё.","pairs":[["Прединдустриальная экономика","Появление принципиально новых продуктов"],["Индустриальная экономика","Новые товары, технологии и рынки сбыта"],["Информационная экономика","Удовлетворение возникающих у людей запросов"],["Экономика, основанная на знаниях","Создание новой ценности и новой выгоды"]],"dis":["Снижение издержек за счёт автоматизации"],"left":[0,1,2,3],"right":[3,4,1,0,2],"ex":"Прединдустриальная экономика — принципиально новые продукты (например, синтетическое волокно и пластмассы). Индустриальная — новые товары, технологии и рынки на фоне роста производительности труда. Информационная — удовлетворение новых потребностей людей. Экономика знаний — создание новой ценности и выгоды. «Снижение издержек за счёт автоматизации» — лишний вариант."},
 {"n":3,"t":"m","q":"Что из перечисленного относится к сквозным цифровым технологиям?","o":["+Системы распределённого реестра","-Системы планирования ресурсов ERP","+Квантовые технологии","-Сети мобильной связи стандарта 2G","+Робототехника и сенсорика","-Электронный документооборот"],"ord":[3,2,0,4,5,1],"ex":"К сквозным цифровым технологиям относятся большие данные, искусственный интеллект и нейротехнологии, системы распределённого реестра (blockchain), квантовые технологии, промышленный интернет, робототехника и сенсорика, беспроводная связь 5G, виртуальная и дополненная реальность. ERP — прежняя парадигма планирования ресурсов; связь 2G и электронный документооборот к сквозным технологиям не относятся."},
 {"n":4,"t":"m","q":"Какие из перечисленных характеристик относятся к признакам инновационной экономики?","o":["+Высокая степень свободы хозяйственной деятельности","-Преобладание 3–4-го технологических укладов","+Доля инновационных предприятий свыше 60–80 %","-Опора на материальное производство, а не на интеллект","+Избыток новшеств, часть которых отсеивает конкуренция","-Концентрация финансов как главный источник прибыли"],"ord":[0,3,1,2,5,4],"ex":"Признаки инновационной экономики: высокий индекс экономической свободы, 4–6-й технологические уклады, доля инновационных предприятий свыше 60–80 %, избыточность инноваций с отбором через конкуренцию, замещение капиталов и др. Прибыль в ней создаёт интеллект новаторов, а не материальное производство и не концентрация финансов."},
 {"n":5,"t":"s","q":"Как называется концепция логистического управления, при которой запасами товара на складе розничного продавца распоряжается его поставщик?","o":["+VMI","-ERP","-IEM","-MRP"],"ord":[3,2,0,1],"ex":"VMI (Vendor Managed Inventory) — уровнем запасов на складе розничного продавца управляет поставщик; это развитие клиентоориентированного подхода. ERP — планирование ресурсов предприятия, IEM — интеллектуальное управление предприятием, MRP — планирование потребности в материалах."},
@@ -433,12 +465,12 @@ function prepare(q, variant){
   else if(it.t === "p"){
     let idx = range(it.pairs.length);
     if(it.sample && it.sample < idx.length) idx = shuffle(idx).slice(0, it.sample);
-    st.left = it.left ? it.left.slice() : shuffle(idx); st.right = it.right ? it.right.slice() : shuffle(idx.concat((it.extra || []).map((_, j) => it.pairs.length + j))); st.sel = st.left.map(() => null);
+    st.left = it.left ? it.left.slice() : shuffle(idx); st.right = it.right ? it.right.slice() : shuffle(idx.concat((it.dis || []).map((_, j) => it.pairs.length + j))); st.sel = st.left.map(() => null);
   }
   else { st.sel = ""; }
   return st;
 }
-const rightText = (it, pi) => pi < it.pairs.length ? it.pairs[pi][1] : it.extra[pi - it.pairs.length];
+const rightText = (it, pi) => pi < it.pairs.length ? it.pairs[pi][1] : it.dis[pi - it.pairs.length];
 function complete(it, st){
   switch(it.t){
     case "s": return st.sel !== null && st.sel !== undefined;
@@ -722,7 +754,7 @@ function renderInput(q, it, st, mode){
 }
 function renderFeedback(q, it, st){
   const box = h("div", {class:"fb", role:"status"});
-  box.append(h("div", {class:"fb-v"}, st.gave ? "Правильный ответ" : (st.ok ? "Верно" : "Неверно")));
+  box.append(h("div", {class:"fb-v"}, st.gave ? "Правильный ответ" : (st.ok ? "Зачтено" : "Не зачтено")));
   if(q.alt) box.append(h("p", {class:"var-src"}, st.variant === "file" ? "Проверено по варианту из файла «" + TEST.file + "»." : "Проверено по варианту, который составил Claude по лекциям."));
   if(it.t === "o"){
     const ol = h("ol", {class:"fb-list"}); it.items.forEach(s => ol.append(h("li", null, s)));
@@ -745,8 +777,9 @@ function renderFeedback(q, it, st){
 }
 function renderCard(q, st, mode){
   const it = itOf(q, st);
-  const card = h("article", {class:"card" + (st.done && !st.gave ? (st.ok ? " is-ok" : " is-bad") : (st.done ? " is-bad" : ""))});
+  const card = h("article", {class:"card ch" + q.sec + (st.done && !st.gave ? (st.ok ? " is-ok" : " is-bad") : (st.done ? " is-bad" : ""))});
   card.append(h("div", {class:"qmeta"}, h("span", {class:"qnum"}, "№ " + parseInt(st.key, 10)), h("span", {class:"tag"}, TYPE[it.t]), q.alt ? h("span", {class:"tag tag-var"}, varName(st.key) + " · 1 из 2".replace("1", keyVar(st.key) === "file" ? "1" : "2")) : null, h("span", null, SECT[q.sec].name)));
+  card.prepend(h("div", {class:"stub", "aria-hidden":"true"}, h("span", {class:"stub-l"}, "Билет"), h("span", {class:"stub-n"}, String(parseInt(st.key, 10)).padStart(2, "0")), h("span", {class:"stub-l"}, "Глава " + (q.sec + 6))));
   card.append(h("h2", {class:"qtext"}, it.q));
   if(q.alt){
     const isFile = st.variant === "file";
@@ -785,7 +818,7 @@ function renderHeader(){
   const strip = $("#strip"); strip.replaceChildren();
   round.queue.forEach((n, i) => {
     const s = round.res[n];
-    let cls = "seg";
+    let cls = "seg c" + keyQ(n).sec;
     if(s && s.done) cls += s.ok ? " ok" : " bad";
     if(i === round.idx && view === "test") cls += " cur";
     strip.append(h("button", {class:cls, type:"button", title:`№ ${keyLabel(n)}`, "aria-label":`Перейти к вопросу ${keyLabel(n)}`, onclick:() => goTo(i)}));
