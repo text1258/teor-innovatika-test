@@ -1,9 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Тренажёр по теоретической инноватике</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: одна колонка до 760px; шапка с кругом и полосой прогресса, ниже карточка вопроса и навигация */
 :root{
@@ -231,35 +228,32 @@ table.data th{background:var(--sunken);font-weight:600;font-size:12.5px}
   .score{font-size:40px}
 }
 .round-sql,.mi-sql{display:none!important}
-/* Тема «Бумага и терракота» */
+/* Тема «Бланк» */
 :root{
-  --bg:#F4EFE6; --surface:#FFFDF8; --sunken:#ECE4D6; --line:#DCD0BC; --fg:#2A2118; --muted:#7A6A57;
-  --accent:#B4532A; --accent-ink:#FFFDF8; --accent-soft:#F6E2D6;
-  --ok:#3F7A3A; --ok-soft:#E3EEDC; --bad:#A8322B; --bad-soft:#F6DFDA; --maybe:#8A6A12; --maybe-soft:#F3E9C9;
-  --font-display:"Lora",Georgia,serif;
-  --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:#F2F2F2; --line:#111111; --fg:#111111; --muted:#555555;
+  --accent:#111111; --accent-ink:#FFFFFF; --accent-soft:#E6E6E6;
+  --ok:#0B6B0B; --ok-soft:#E5F2E5; --bad:#B00000; --bad-soft:#F7E1E1; --maybe:#7A5A00; --maybe-soft:#F5EDD5;
+  --font-display:Arial,Helvetica,sans-serif; --font-body:Arial,Helvetica,sans-serif; --font-mono:"Courier New",Courier,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#1B1712; --surface:#25201A; --sunken:#2F2921; --line:#3E362B; --fg:#F1E8DA; --muted:#AB9C87;
-    --accent:#E58A5C; --accent-ink:#1B1712; --accent-soft:#3D2A1F;
-    --ok:#8CC27F; --ok-soft:#24301F; --bad:#EE8A7F; --bad-soft:#3B221E; --maybe:#E1BD5A; --maybe-soft:#3A3119;
+    --bg:#000; --surface:#000; --sunken:#1A1A1A; --line:#EEE; --fg:#EEE; --muted:#AAA;
+    --accent:#EEE; --accent-ink:#000; --accent-soft:#2A2A2A;
+    --ok:#6FCF6F; --ok-soft:#0F2A0F; --bad:#FF6B6B; --bad-soft:#2E0E0E; --maybe:#E0C060; --maybe-soft:#2A2410;
   }
 }
-.card,.panel{border-radius:4px;border-width:1px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(60,40,20,.35)}
-.card{border-left:4px solid var(--accent)}
-.card.is-ok{border-left-color:var(--ok)} .card.is-bad{border-left-color:var(--bad)}
-.qtext{font-family:var(--font-display);font-weight:600;font-size:21px}
-.opt,.mrow,.row,.menu-item,.chip-opt,.ord-item,.legend,.ord-empty{border-radius:3px}
-.btn,.letbtn,.vbtn{border-radius:3px}
-.tag,.fchip,.test-switch,.tsw{border-radius:3px}
-.brand-mark{border-radius:50%;width:30px;height:30px;display:grid;place-items:center;padding:0;font-family:var(--font-display);font-size:13px}
-.brand-name{font-family:var(--font-display);font-weight:600;font-size:17px}
-.top{border-bottom:2px solid var(--fg)}
-.seg::before{height:4px;border-radius:0} .seg.cur::before{height:14px}
-.fb-v,.h1,.score{font-family:var(--font-display)}
-.blabel,.fb-h,.sec-h{letter-spacing:.12em}
+*{border-radius:0!important;box-shadow:none!important}
+.card,.panel{border:1px solid var(--line)}
+.qtext{font-size:18px;font-weight:700}
+.tag{background:none;color:var(--fg);border:1px solid var(--line);font-weight:400}
+.brand-mark{background:none;color:var(--fg);border:2px solid var(--fg)}
+.brand-name{font-weight:700}
+.opt.sel{background:var(--fg);color:var(--bg)} .opt.sel .box{border-color:var(--bg);background:var(--bg)}
+.seg::before{height:8px;background:var(--sunken);border:1px solid var(--line)}
+.seg.cur::before{height:8px;background:var(--fg)}
+.fb-v{font-size:18px} .h1{font-weight:700}
+.legend{border:1px solid var(--line)}
+.btn.primary:hover:not(:disabled){filter:none;text-decoration:underline}
 
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
 </style>
