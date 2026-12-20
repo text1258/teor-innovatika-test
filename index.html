@@ -242,11 +242,19 @@ table.data th{background:var(--sunken);font-weight:600;font-size:12.5px}
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#121418; --surface:#1C1F25; --sunken:#252930; --line:#343944; --fg:#EEF0F3; --muted:#9AA1AC;
-    --accent:#EEF0F3; --accent-ink:#121418; --accent-soft:#2C3038;
-    --ok:#7FD6A2; --ok-soft:#1D3328; --bad:#FF8E7E; --bad-soft:#3D2420; --maybe:#F0CF6A; --maybe-soft:#3E3A22;
-    --c1:#6E9FD8; --c2:#D67C9C; --c3:#8DBA5B; --c4:#E0A445;
+    --bg:#1A1619; --surface:#231E22; --sunken:#2D272C; --line:#3D353B; --fg:#ECE5E9; --muted:#A79BA3;
+    --accent:#D9B46A; --accent-ink:#1A1619; --accent-soft:#332C2A;
+    --ok:#8FC79F; --ok-soft:#233128; --bad:#DE8B81; --bad-soft:#3A2526; --maybe:#D9B46A; --maybe-soft:#352E24;
+    --c1:#A99AC6; --c2:#C9979F; --c3:#9EB585; --c4:#CFAE78;
   }
+  :root:not([data-theme="light"]) body{background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px);background-size:18px 18px}
+  :root:not([data-theme="light"]) .top{background:rgba(26,22,25,.94);border-bottom-color:var(--line)}
+  :root:not([data-theme="light"]) .card{box-shadow:0 0 0 1px var(--line),0 22px 44px -22px rgba(0,0,0,.85)}
+  :root:not([data-theme="light"]) .seg.c1:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c1) 60%,var(--sunken))}
+  :root:not([data-theme="light"]) .seg.c2:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c2) 60%,var(--sunken))}
+  :root:not([data-theme="light"]) .seg.c3:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c3) 60%,var(--sunken))}
+  :root:not([data-theme="light"]) .seg.c4:not(.ok):not(.bad)::before{background:color-mix(in srgb,var(--c4) 60%,var(--sunken))}
+  :root:not([data-theme="light"]) .brand-mark{background:var(--accent);color:var(--accent-ink)}
 }
 .top{background:var(--surface);border-bottom:1px dashed var(--line)}
 .brand-mark{background:var(--accent);color:var(--accent-ink);border-radius:4px;font-family:var(--font-stamp);font-size:11px;letter-spacing:.02em}
