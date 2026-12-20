@@ -1,0 +1,955 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Тренажёр по теоретической инноватике</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: одна колонка до 760px; шапка с кругом и полосой прогресса, ниже карточка вопроса и навигация */
+:root{
+  --bg:#F1F3F7; --surface:#FFFFFF; --sunken:#E7EAF1; --line:#D3D8E2; --fg:#141824; --muted:#5A6275;
+  --accent:#2E47C4; --accent-ink:#FFFFFF; --accent-soft:#E2E7FB;
+  --ok:#1C7A48; --ok-soft:#E0F2E7; --bad:#BC3830; --bad-soft:#FBE5E2; --maybe:#8E6200; --maybe-soft:#FAF0D6;
+  --font-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --font-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F121A; --surface:#171B26; --sunken:#1F2432; --line:#2C3345; --fg:#E6E9F1; --muted:#9AA2B6;
+    --accent:#8D9DFF; --accent-ink:#0F121A; --accent-soft:#242C4F;
+    --ok:#5BCB8D; --ok-soft:#163323; --bad:#F27E74; --bad-soft:#3B1D1B; --maybe:#E3B54C; --maybe-soft:#3A2F13;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F121A; --surface:#171B26; --sunken:#1F2432; --line:#2C3345; --fg:#E6E9F1; --muted:#9AA2B6;
+  --accent:#8D9DFF; --accent-ink:#0F121A; --accent-soft:#242C4F;
+  --ok:#5BCB8D; --ok-soft:#163323; --bad:#F27E74; --bad-soft:#3B1D1B; --maybe:#E3B54C; --maybe-soft:#3A2F13;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--font-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font:inherit;color:inherit}
+.wrap{max-width:792px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Шапка */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{padding-block:10px 8px;display:grid;gap:8px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.brand-mark{font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.06em;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:6px 7px;line-height:1}
+.brand-name{font-family:var(--font-display);font-weight:500;font-size:15px;line-height:1.25}
+.brand-sub{font-size:12px;color:var(--muted)}
+.top-actions{display:flex;gap:6px}
+.round-row{display:flex;justify-content:space-between;align-items:flex-end;gap:6px 14px;flex-wrap:wrap}
+.round-info{min-width:0;flex:1 1 260px}
+.round-name{font-weight:600;font-size:14px;line-height:1.3}
+.round-sql{display:block;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{font-size:11.5px;color:var(--muted);margin-top:2px}
+.round-stats{display:flex;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stat b{color:var(--fg);font-weight:600}
+.stat.ok b{color:var(--ok)}
+.stat.bad b{color:var(--bad)}
+.strip{display:flex;gap:1px;height:18px;align-items:center}
+.seg{flex:1 1 0;min-width:0;height:100%;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center}
+.seg::before{content:"";display:block;width:100%;height:6px;border-radius:2px;background:var(--sunken)}
+.seg.ok::before{background:var(--ok)}
+.seg.bad::before{background:var(--bad)}
+.seg.cur::before{height:16px;background:var(--accent)}
+.seg.cur.ok::before{background:var(--ok)}
+.seg.cur.bad::before{background:var(--bad)}
+.seg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Кнопки */
+.btn{font-size:14px;font-weight:600;border-radius:9px;padding:9px 14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:40px;line-height:1.2;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.ord-item:focus-visible,.chip-opt:focus-visible,.letbtn:focus-visible,.row:focus-visible,.fchip:focus-visible,.menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.main{padding-block:18px 56px}
+
+/* Карточка вопроса */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;min-width:0}
+.card.is-ok{border-color:var(--ok)}
+.card.is-bad{border-color:var(--bad)}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.qnum{font-family:var(--font-mono);font-weight:600;color:var(--fg);font-size:13px}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-weight:600;font-size:12px}
+.qtext{font-size:19px;line-height:1.42;font-weight:600;margin:0;text-wrap:pretty}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+.tag-var{background:var(--maybe-soft);color:var(--maybe)}
+.variant{border:1px dashed var(--maybe);background:var(--maybe-soft);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.var-h{font-weight:600;font-size:13.5px;color:var(--maybe)}
+.var-btns{display:flex;flex-wrap:wrap;gap:6px}
+.vbtn{font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.vbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.vbtn:disabled{cursor:default;opacity:.75}
+.vbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.var-src{margin:0;font-size:13px;font-weight:600}
+
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:11px;row-gap:3px;align-items:start;text-align:left;font-size:15.5px;line-height:1.4;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:1}
+.box{width:18px;height:18px;margin-top:2px;border:2px solid var(--muted);border-radius:5px}
+.opts.single .box{border-radius:50%}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .box{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--accent-soft)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.good .box{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px var(--ok-soft)}
+.opt.missed{border-style:dashed;border-color:var(--ok)}
+.opt.missed .box{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .box{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 3px var(--bad-soft)}
+.opt.maybe{border-color:var(--maybe);background:var(--maybe-soft)}
+.opt.maybe .box{border-color:var(--maybe)}
+.opt.dim{opacity:.62}
+.opt-tag{grid-column:2;font-size:12px;font-weight:600;color:var(--muted)}
+.opt.good .opt-tag,.opt.missed .opt-tag{color:var(--ok)}
+.opt.wrong .opt-tag{color:var(--bad)}
+.opt.maybe .opt-tag{color:var(--maybe)}
+
+.blabel{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.ord{display:grid;gap:8px}
+.ord-ans{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ord-item{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;text-align:left;font-size:15px;line-height:1.4;padding:9px 12px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;color:var(--fg);cursor:pointer}
+.ord-item:disabled{cursor:default}
+.ord-n{font-family:var(--font-mono);font-weight:600;color:var(--accent)}
+.ord-item.good{border-color:var(--ok);background:var(--ok-soft)}
+.ord-item.good .ord-n{color:var(--ok)}
+.ord-item.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ord-item.wrong .ord-n{color:var(--bad)}
+.ord-empty{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:14px}
+.ord-pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip-opt{font-size:14.5px;line-height:1.35;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;max-width:100%}
+.chip-opt:hover{border-color:var(--accent)}
+
+.legend{list-style:none;margin:0;padding:12px 14px;background:var(--sunken);border-radius:10px;display:grid;gap:7px;font-size:14.5px;line-height:1.4}
+.legend li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.let{font-family:var(--font-mono);font-weight:600;color:var(--accent)}
+.match{display:grid;gap:8px}
+.mrow{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.mleft{font-weight:600;font-size:15px;line-height:1.4}
+.mfix{display:block;font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--bad);margin-top:2px}
+.lets{display:flex;flex-wrap:wrap;gap:6px}
+.letbtn{font-family:var(--font-mono);font-weight:600;min-width:40px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.letbtn:hover:not(:disabled){border-color:var(--accent)}
+.letbtn:disabled{cursor:default}
+.letbtn.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mrow.good{border-color:var(--ok);background:var(--ok-soft)}
+.mrow.good .letbtn.sel{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.mrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mrow.wrong .letbtn.sel{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.letbtn.right{outline:2px dashed var(--ok);outline-offset:1px}
+
+.inp{font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);width:100%;max-width:420px}
+.inp:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.inp:disabled{opacity:.8}
+
+.extra{display:grid;gap:8px;min-width:0}
+.schema{margin:0;font-size:13px;color:var(--muted)}
+.sql{font-family:var(--font-mono);font-size:13.5px;line-height:1.55;background:var(--sunken);border-radius:10px;padding:12px 14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tables{display:flex;flex-wrap:wrap;gap:12px 20px}
+.tbl-wrap{overflow-x:auto;min-width:0;max-width:100%}
+table.data{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.data caption{caption-side:top;text-align:left;font-weight:600;font-size:13px;padding-bottom:5px}
+table.data th,table.data td{border:1px solid var(--line);padding:5px 10px;text-align:left;white-space:nowrap}
+table.data th{background:var(--sunken);font-weight:600;font-size:12.5px}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.fb{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}
+.fb-v{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.2}
+.card.is-ok .fb-v{color:var(--ok)}
+.card.is-bad .fb-v{color:var(--bad)}
+.fb-h{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-top:6px}
+.fb-ex,.fb-ans{margin:0;max-width:68ch}
+.fb-ans{font-weight:600}
+.fb-list{margin:0;padding-left:22px;display:grid;gap:2px}
+.fb-pairs{display:grid;gap:6px}
+.fb-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr);gap:8px;font-size:14.5px;line-height:1.4}
+.fb-pair .l{font-weight:600}
+.fb-pair .arrow{color:var(--muted)}
+
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.pos{font-family:var(--font-mono);color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* Итоги, список, меню */
+.h1{font-family:var(--font-display);font-weight:500;font-size:24px;line-height:1.25;margin:0;text-wrap:balance}
+.muted{color:var(--muted);margin:0}
+.stack{display:grid;gap:16px}
+.backbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.score{font-family:var(--font-display);font-weight:700;font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-family:var(--font-body);font-size:17px;font-weight:500;color:var(--muted);margin-left:8px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunken)}
+.bar span{display:block;height:100%}
+.bar .b-ok{background:var(--ok)}
+.bar .b-bad{background:var(--bad)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;color:var(--fg);cursor:pointer;width:100%}
+.row:hover{border-color:var(--accent)}
+.num{font-family:var(--font-mono);font-weight:600;font-size:13px;min-width:36px;text-align:center;border-radius:6px;padding:3px 4px;background:var(--sunken);color:var(--muted)}
+.row.ok .num{background:var(--ok-soft);color:var(--ok)}
+.row.bad .num{background:var(--bad-soft);color:var(--bad)}
+.rt{font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rk{font-size:12px;color:var(--muted);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.test-switch{display:flex;gap:2px;background:var(--sunken);border-radius:999px;padding:3px}
+.tsw{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2;white-space:nowrap}
+.tsw:hover{color:var(--fg)}
+.tsw[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.tsw:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fchip{font-size:13.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-variant-numeric:tabular-nums}
+.fchip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sec-h{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:14px 0 2px}
+.menu-list{display:grid;gap:8px}
+.menu-item{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;width:100%}
+.menu-item:hover:not(:disabled){border-color:var(--accent)}
+.menu-item:disabled{opacity:.5;cursor:not-allowed}
+.mi-t{font-weight:600;font-size:15px}
+.mi-d{font-size:13px;color:var(--muted)}
+.mi-sql{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+@media (max-width:600px){
+  .top{position:static}
+  body::before{display:none}
+  .brand-sub{display:none}
+  .card{padding:16px}
+  .qtext{font-size:17.5px}
+  .fb-pair{grid-template-columns:1fr;gap:0}
+  .fb-pair .arrow{display:none}
+  .rk{display:none}
+  .row{grid-template-columns:auto minmax(0,1fr)}
+  .score{font-size:40px}
+}
+.round-sql,.mi-sql{display:none!important}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="top-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">ТИ</span>
+        <div>
+          <div class="brand-name">Тренажёр по теоретической инноватике</div>
+          <div id="brand-sub" class="brand-sub"></div>
+        </div>
+      </div>
+      <nav class="top-actions">
+        <div id="test-switch" class="test-switch" role="group" aria-label="Выбор теста"></div>
+        <button id="btn-list" class="btn ghost" type="button" aria-pressed="false">Все вопросы</button>
+        <button id="btn-menu" class="btn ghost" type="button" aria-pressed="false">Новый круг</button>
+      </nav>
+    </div>
+    <div class="round-row">
+      <div class="round-info">
+        <div id="round-name" class="round-name">Круг 1 · Весь тест по порядку</div>
+        <code id="round-sql" class="round-sql">SELECT * FROM Вопросы ORDER BY Номер</code>
+        <div id="sync" class="sync">Прогресс сохраняется в этом браузере</div>
+      </div>
+      <div id="round-stats" class="round-stats"></div>
+    </div>
+    <div id="strip" class="strip" aria-label="Вопросы текущего круга"></div>
+  </div>
+</header>
+
+<main class="wrap main">
+  <section id="v-test" aria-live="polite"></section>
+  <section id="v-summary" hidden></section>
+  <section id="v-list" hidden></section>
+  <section id="v-view" hidden></section>
+  <section id="v-menu" hidden></section>
+</main>
+
+<script>
+"use strict";
+/* ---------- Справочники ---------- */
+const TYPE = {s:"Один ответ", m:"Несколько ответов", o:"Последовательность", p:"Соответствие", x:"Текстовый ответ", n:"Введите число"};
+const TYPE_SHORT = {s:"1 ответ", m:"неск. ответов", o:"порядок", p:"соответствие", x:"текст", n:"число"};
+const HINT = {
+  s:"Выберите один вариант.",
+  m:"Отметьте все верные варианты.",
+  o:"Нажимайте варианты в нужном порядке. Нажатие на пункт в вашем списке убирает его.",
+  p:"Для каждой строки выберите букву из списка вариантов.",
+  x:"Введите слово или короткую фразу и нажмите «Проверить».",
+  n:"Введите число и нажмите «Проверить»."
+};
+const SECT1 = [
+ null,
+ {
+  "name": "Глава 7. Инновационная экономика. Цифровая экономика",
+  "from": 1,
+  "to": 5
+ },
+ {
+  "name": "Глава 8. Национальные инновационные системы",
+  "from": 6,
+  "to": 10
+ },
+ {
+  "name": "Глава 9. Модели инновационного развития",
+  "from": 11,
+  "to": 15
+ },
+ {
+  "name": "Глава 10. Формирование инновационной системы в российской экономике и её особенности",
+  "from": 16,
+  "to": 20
+ }
+];
+const Q1 = [
+{"n":1,"t":"s","q":"В чём заключается основной процесс замещения капиталов в национальном богатстве при инновационной экономике?","o":["+Физический и природный капитал уступает место человеческому","-Человеческий капитал уступает место физическому и природному","-Частные вложения на всех стадиях вытесняются бюджетными","-Иностранные инвестиции вытесняются отечественными вложениями"],"ex":"Главный процесс замещения капиталов в инновационной экономике — замена физического и природного капитала в национальном богатстве человеческим капиталом. Замещение идёт и по этапам инновационного процесса: финансирование переходит от государства к частным инвесторам, затем к крупным компаниям и в итоге к конечному потребителю."},
+{"n":2,"t":"p","q":"Установите соответствие между стадией развития экономики и содержанием нововведений, характерным для неё.","pairs":[["Прединдустриальная экономика","Появление принципиально новых продуктов"],["Индустриальная экономика","Новые товары, технологии и рынки сбыта"],["Информационная экономика","Удовлетворение возникающих у людей запросов"],["Экономика, основанная на знаниях","Создание новой ценности и новой выгоды"]],"extra":["Снижение издержек за счёт автоматизации"],"ex":"Прединдустриальная экономика — принципиально новые продукты (например, синтетическое волокно и пластмассы). Индустриальная — новые товары, технологии и рынки на фоне роста производительности труда. Информационная — удовлетворение новых потребностей людей. Экономика знаний — создание новой ценности и выгоды. «Снижение издержек за счёт автоматизации» — лишний вариант."},
+{"n":3,"t":"m","q":"Что из перечисленного относится к сквозным цифровым технологиям?","o":["+Системы распределённого реестра","-Системы планирования ресурсов ERP","+Квантовые технологии","-Сети мобильной связи стандарта 2G","+Робототехника и сенсорика","-Электронный документооборот"],"ex":"К сквозным цифровым технологиям относятся большие данные, искусственный интеллект и нейротехнологии, системы распределённого реестра (blockchain), квантовые технологии, промышленный интернет, робототехника и сенсорика, беспроводная связь 5G, виртуальная и дополненная реальность. ERP — прежняя парадигма планирования ресурсов; связь 2G и электронный документооборот к сквозным технологиям не относятся."},
+{"n":4,"t":"m","q":"Какие из перечисленных характеристик относятся к признакам инновационной экономики?","o":["+Высокая степень свободы хозяйственной деятельности","-Преобладание 3–4-го технологических укладов","+Доля инновационных предприятий свыше 60–80 %","-Опора на материальное производство, а не на интеллект","+Избыток новшеств, часть которых отсеивает конкуренция","-Концентрация финансов как главный источник прибыли"],"ex":"Признаки инновационной экономики: высокий индекс экономической свободы, 4–6-й технологические уклады, доля инновационных предприятий свыше 60–80 %, избыточность инноваций с отбором через конкуренцию, замещение капиталов и др. Прибыль в ней создаёт интеллект новаторов, а не материальное производство и не концентрация финансов."},
+{"n":5,"t":"s","q":"Как называется концепция логистического управления, при которой запасами товара на складе розничного продавца распоряжается его поставщик?","o":["+VMI","-ERP","-IEM","-MRP"],"ex":"VMI (Vendor Managed Inventory) — уровнем запасов на складе розничного продавца управляет поставщик; это развитие клиентоориентированного подхода. ERP — планирование ресурсов предприятия, IEM — интеллектуальное управление предприятием, MRP — планирование потребности в материалах."},
+{"n":6,"t":"o","q":"Расположите этапы инновационного процесса в правильной последовательности.","items":["Фундаментальные исследования","Прикладные исследования","Опытно-конструкторские работы","Изготовление опытного образца","Сбыт","Диффузия"],"ex":"Этапы инновационного процесса: фундаментальные исследования → прикладные исследования → опытно-конструкторские работы → опытный образец → промышленный образец → промышленное производство → маркетинг → сбыт → диффузия. На каждом переходе происходит трансфер знаний."},
+{"n":7,"t":"s","q":"Какой способ внешнего финансирования освобождает автора идеи от риска, но одновременно лишает его доходов от внедрения?","o":["+Продажа разработки крупной компании","-Оформление кредита в банке","-Привлечение венчурного капитала","-Получение государственного гранта на НИОКР"],"ex":"Продажа инновации крупной фирме, выпускающей сходный продукт, избавляет автора от риска, но лишает его прибыли от внедрения. При банковском кредите риск остаётся на авторе, а при венчурном финансировании венчурная компания создаёт предприятие и сохраняет полный контроль над ним."},
+{"n":8,"t":"p","q":"Установите соответствие между блоком базовой структуры НИС и его содержанием.","pairs":[["Креативный блок","Университеты, научные институты, неформальные сети исследователей"],["Блок трансфера технологий","Посредники и экспертные фонды, сводящие авторов идей с покупателями"],["Блок финансирования","Банковская ссуда, продажа разработки, венчурные вложения"],["Блок производства","Встраивание в структуру крупной фирмы или создание небольшой компании"],["Блок подготовки кадров","Вузы и инженерные школы, выпускающие инновационных менеджеров"]],"ex":"Креативный блок порождает знания (университеты, НИИ, сети исследователей). Блок трансфера — посредники, связывающие авторов идей с покупателями. Блок финансирования — кредит, продажа инновации, венчурный капитал. Блок производства — встраивание в крупную фирму или новое небольшое предприятие. Блок подготовки кадров — вузы и инженерные школы, в том числе подготовка инновационных менеджеров."},
+{"n":9,"t":"s","q":"Какие направления объединяет аббревиатура NBIC, давшая название новой научно-технической революции?","o":["+Нанотехнологии, биотехнологии, ИКТ, когнитивные","-Нейротехнологии, биотехнологии, инженерные, космические","-Нанотехнологии, бионика, интернет-технологии, кибернетика","-Нейротехнологии, бионика, информационные, климатические"],"ex":"NBIC — нано-, био-, информационно-коммуникационные и когнитивные технологии. Их конвергенция и синергетический эффект — характерная черта новой научно-технической революции (NBIC-революции)."},
+{"n":10,"t":"s","q":"Чьим идеям следуют общие методологические принципы построения НИС (конкуренция корпораций на основе новшеств как главный фактор экономической динамики)?","o":["+Й. Шумпетера","-Дж. М. Кейнса","-Н. Д. Кондратьева","-А. Смита"],"ex":"Методологическая основа построения НИС — идеи Й. Шумпетера: конкуренция корпораций на основе инноваций — главный фактор экономической динамики, а институциональный контекст прямо влияет на содержание и структуру инновационной деятельности."},
+{"n":11,"t":"s","q":"Для какой модели НИС характерно отсутствие в цикле стадии формирования фундаментальных идей, заимствование технологий и ориентация на экспорт высокотехнологичной продукции?","o":["+Восточноазиатской","-Альтернативной","-Евроатлантической","-«Тройной спирали»"],"ex":"Восточноазиатская модель (Япония, Южная Корея, Тайвань, Гонконг) практически лишена фундаментальной науки, заимствует технологии у стран с «традиционной» моделью и ориентирована на экспорт высокотехнологичной продукции. В альтернативной модели высокотехнологичного компонента почти нет, евроатлантическая и «тройная спираль» охватывают полный цикл."},
+{"n":12,"t":"m","q":"Какие функциональные пространства (Triple Helix Spaces) выделяют в модели тройной спирали?","o":["+Пространство знаний","-Пространство капитала","+Пространство инноваций","-Пространство конкуренции","+Пространство консенсуса","-Пространство производства"],"ex":"В модели тройной спирали выделяют три функциональных пространства: знаний (генерация и распространение знаний), инноваций (коммерциализация знаний, инновационная среда) и консенсуса (согласование решений и совместных стратегий государства, бизнеса и науки)."},
+{"n":13,"t":"m","q":"Какие страны относятся к альтернативной модели инновационного развития?","o":["+Таиланд","-Тайвань","+Чили","-Финляндия","+Португалия","-Южная Корея"],"ex":"Альтернативная модель — преимущественно аграрные страны без сильной науки и богатых запасов сырья: Таиланд, Чили, Турция, Иордания, Португалия. Тайвань и Южная Корея относятся к восточноазиатской модели, Финляндия — к евроатлантической."},
+{"n":14,"t":"o","q":"Расположите события становления инновационной модели развития на Западе в хронологическом порядке.","items":["Эпоха великих открытий в естествознании","Первая промышленная революция","Превращение инновационного процесса в систематический и управляемый","Признание высокой скорости распространения знаний ведущим фактором роста"],"ex":"Инновационная модель возникла в XVI–XVII вв. в эпоху великих открытий в естествознании, затем последовали первая и вторая промышленные революции; после второй инновационный процесс стал систематическим и управляемым. В современном виде модель сложилась в постиндустриальную революцию, когда ведущим фактором роста признали высокую динамику распространения знаний."},
+{"n":15,"t":"s","q":"На какой основе строится кластерная инициатива как особый сетевой бизнес-проект?","o":["+На отношенческом контракте","-На рыночном договоре","-На административном приказе","-На концессионном соглашении"],"ex":"Кластерная инициатива строится не на рыночном, а на отношенческом контракте: присоединяясь, участник берёт долгосрочное обязательство вкладываться в коллективные усилия и соблюдать общие правила и договорённости."},
+{"n":16,"t":"s","q":"За счёт поддержки каких сфер развитые государства восполняют «провалы» рынка?","o":["+Фундаментальной науки и системы образования","-Розничной торговли и сферы бытовых услуг","-Сырьевого экспорта и добывающих отраслей","-Общественного питания и гостиничного хозяйства"],"ex":"«Провалы» рынка государство восполняет там, где бизнес не может получить достаточной рентабельности, а положительный эффект важен для всего общества: фундаментальные исследования, система образования, наукоёмкие отрасли."},
+{"n":17,"t":"s","q":"К какой функции государства относятся антимонопольные меры, снимающие барьеры входа на рынок для инновационных компаний?","o":["+Регулирование рынка","-Восполнение «провалов» рынка","-Перераспределение ресурсов","-Прямое финансирование проектов"],"ex":"У государства в инновационной сфере три функции: регулирование рынка, восполнение «провалов» рынка и перераспределение ресурсов. Антимонопольные меры, снимающие барьеры входа для инновационных компаний, относятся к регулированию рынка."},
+{"n":18,"t":"s","q":"Включение расходов на НИОКР в затраты и нелинейная амортизация оборудования для инновационной деятельности — это пример:","o":["+Косвенного стимулирования через налоги","-Прямого бюджетного финансирования проектов","-Создания государственных корпораций","-Частно-государственного партнёрства"],"ex":"Льготы по налогу на прибыль — включение расходов на НИОКР в затраты и нелинейная амортизация оборудования — это косвенное стимулирование инноваций через налоговые и таможенные регуляторы."},
+{"n":19,"t":"p","q":"Установите соответствие между элементом структуры национальной инновационной системы России и примерами, которые к нему относятся.","pairs":[["Институты разработки и реализации государственной политики","Минэкономразвития, Центр стратегических разработок"],["Нормативно-правовая база","Гражданский кодекс РФ (часть 4)"],["Институты производства и распространения знаний","Национальные исследовательские университеты, отраслевые академии"],["Институты инфраструктурного обслуживания","Наукограды, технополисы, бизнес-инкубаторы"],["Рыночные институты коммерциализации","Лизинговые и страховые компании"],["Интегрированные бизнес-структуры","Консорциумы, финансово-промышленные группы"]],"ex":"Структура НИС России: институты госполитики (Минэкономразвития, ЦСР, Минобрнауки и др.); нормативно-правовая база (ФЗ «О науке…», ГК РФ ч. 4); институты производства знаний (РАН, отраслевые академии, НИУ); инфраструктура (технопарки, технополисы, наукограды, бизнес-инкубаторы); рыночные институты коммерциализации (венчурные фонды, лизинговые и страховые компании); интегрированные бизнес-структуры (консорциумы, ФПГ, кластеры)."},
+{"n":20,"t":"p","q":"Установите соответствие между группой инструментов экономического регулирования и её содержанием.","pairs":[["Общесистемные общеэкономические","Индекс инфляции, ставка рефинансирования, тарифы, налоги"],["Общесистемные общеадминистративные","Комплекс госуслуг, защита прав собственности"],["Специфические экономические","Госзакупки, распределение рисков, льготы, ГЧП"],["Специфические социальные","Поддержка персонала и творческих инициатив, качество менеджмента"]],"ex":"Общесистемные инструменты: общеэкономические (инфляция, ставка рефинансирования, тарифы и налоги) и общеадминистративные (госуслуги, защита прав собственности). Специфические для инновационной сферы: экономические (госзакупки, распределение рисков, льготы, ГЧП) и социальные (поддержка персонала и творческих инициатив, качество менеджмента)."}
+];
+const LET = "АБВГДЕЖЗИКЛМН";
+
+/* ---------- Утилиты ---------- */
+const rnd = n => Math.floor(Math.random() * n);
+const range = n => Array.from({length:n}, (_, i) => i);
+function shuffleGrouped(keys){
+  /* перемешивает вопросы, но два варианта одного вопроса (файл и Claude) оставляет рядом */
+  const groups = [];
+  keys.forEach(k => { const n = parseInt(k, 10), g = groups.find(x => x.n === n); if(g) g.k.push(k); else groups.push({n, k:[k]}); });
+  return shuffle(groups).flatMap(g => g.k);
+}
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const uniq = a => Array.from(new Set(a));
+const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
+function parseOpts(a){ return a.map(s => ({t:s.slice(1), ok: s[0] === "+" ? true : (s[0] === "?" ? "maybe" : false)})); }
+function plural(n, one, few, many){ const m10 = n % 10, m100 = n % 100; if(m10 === 1 && m100 !== 11) return one; if(m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few; return many; }
+
+
+const GEN = {};
+/* ---------- Тест ---------- */
+const TESTS = {
+  "1":{id:"1", short:"Главы 7–10", range:"№ 1–20", title:"Теоретическая инноватика · главы 7–10", key:"innov-trainer-ch7-10-v1", remoteDoc:"progress-innov", DATA_V:1, SECT:SECT1, Q:Q1, ALT:{}}
+};
+const TEST_PREF = "innov-test";
+function pickTest(){ return "1"; }
+const TEST = TESTS["1"];
+const SECT = TEST.SECT, Q = TEST.Q, ALT = TEST.ALT, DATA_V = TEST.DATA_V;
+
+/* ---------- Подготовка данных ---------- */
+const QM = {};
+Q.forEach(q => {
+  q.sec = SECT.findIndex(s => s && q.n >= s.from && q.n <= s.to);
+  if(q.o) q.o = parseOpts(q.o);
+  if(ALT[q.n]){
+    const a = ALT[q.n];
+    q.altNote = a.note;
+    q.alt = {ex:a.ex};
+    if(a.o) q.alt.o = parseOpts(a.o);
+    if(a.items) q.alt.items = a.items;
+    if(a.pairs) q.alt.pairs = a.pairs;
+    q.altFull = Object.assign({}, q, q.alt);
+  }
+  QM[q.n] = q;
+});
+let VARPREF = {};
+function itOf(q, st){ return st.inst || (st.variant === "file" ? q.altFull : q); }
+function answerText(it){
+  if(it.t === "o") return it.items.map((s, i) => `${i + 1}) ${s}`).join("   ");
+  if(it.t === "p") return it.pairs.map(p => `${p[0]} → ${p[1]}`).join("; ");
+  if(it.o) return it.o.filter(o => o.ok === true).map(o => o.t).join("; ");
+  return String(it.ans || "");
+}
+const ALL = [];
+Q.forEach(q => { if(q.alt) ALL.push(q.n + "f", q.n + "c"); else ALL.push(String(q.n)); });
+const keyQ = k => QM[parseInt(k, 10)];
+const keyVar = k => /f$/.test(k) ? "file" : (/c$/.test(k) ? "mine" : null);
+const keyLabel = k => { const v = keyVar(k); return parseInt(k, 10) + (v === "file" ? " · файл" : v === "mine" ? " · Claude" : ""); };
+const varName = k => keyVar(k) === "file" ? "вариант из файла" : "вариант Claude";
+const typeOf = q => q.t === "g" ? q.tt : q.t;
+
+/* ---------- Логика ответа ---------- */
+function prepare(q, variant){
+  const inst = q.t === "g" ? GEN[q.g]() : null;
+  const v = q.alt ? (variant || VARPREF[q.n] || "file") : null;
+  const it = inst || (v === "file" ? q.altFull : q);
+  const st = {inst, variant:v, done:false, ok:false, gave:false};
+  if(it.t === "s"){ st.ord = shuffle(range(it.o.length)); st.sel = null; }
+  else if(it.t === "m"){ st.ord = shuffle(range(it.o.length)); st.sel = []; }
+  else if(it.t === "o"){ let p = shuffle(range(it.items.length)); if(p.every((v, i) => v === i)) p = p.reverse(); st.pool = p; st.sel = []; }
+  else if(it.t === "p"){
+    let idx = range(it.pairs.length);
+    if(it.sample && it.sample < idx.length) idx = shuffle(idx).slice(0, it.sample);
+    st.left = shuffle(idx); st.right = shuffle(idx.concat((it.extra || []).map((_, j) => it.pairs.length + j))); st.sel = st.left.map(() => null);
+  }
+  else { st.sel = ""; }
+  return st;
+}
+const rightText = (it, pi) => pi < it.pairs.length ? it.pairs[pi][1] : it.extra[pi - it.pairs.length];
+function complete(it, st){
+  switch(it.t){
+    case "s": return st.sel !== null && st.sel !== undefined;
+    case "m": return st.sel.length > 0;
+    case "o": return st.sel.length === it.items.length;
+    case "p": return st.sel.every(v => v !== null && v !== undefined);
+    default: return String(st.sel).trim() !== "";
+  }
+}
+function grade(it, st){
+  switch(it.t){
+    case "s": return it.o[st.sel].ok === true;
+    case "m": return it.o.every((o, i) => o.ok === "maybe" || ((o.ok === true) === st.sel.includes(i)));
+    case "o": return st.sel.every((v, i) => v === i);
+    case "p": return st.left.every((li, i) => st.right[st.sel[i]] === li);
+    case "x": { const v = norm(st.sel).replace(/ /g, ""); return v.length > 2 && it.acc.some(a => v.includes(a)); }
+    case "n": { const v = Number(String(st.sel).replace(",", ".").trim()); return v === it.ans; }
+  }
+  return false;
+}
+</script>
+<script>
+"use strict";
+/* ---------- Состояние ---------- */
+const KEY = TEST.key;
+const reduceMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let prog = {status:{}};
+let round = null, roundNo = 0;
+let view = "test", back = "test", viewN = "1";
+let listFilter = "all", listQ = "";
+let menuConfirm = false;
+const browseSt = {};
+const $ = s => document.querySelector(s);
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if(attrs) for(const k in attrs){
+    const v = attrs[k];
+    if(v === null || v === undefined || v === false) continue;
+    if(k === "class") el.className = v;
+    else if(k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+    else if(k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for(const kid of kids.flat()){
+    if(kid === null || kid === undefined || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+let savedAt = 0;
+const remote = {ref:null, writing:false, dirty:false, timer:null, mode:"local"};
+function snapshotState(){ return {v:DATA_V, status:prog.status, round, roundNo, varPref:VARPREF, savedAt}; }
+function save(){
+  savedAt = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(snapshotState())); }catch(e){}
+  queueRemote();
+}
+function queueRemote(){
+  if(!remote.ref) return;
+  remote.dirty = true; clearTimeout(remote.timer);
+  remote.timer = setTimeout(flushRemote, 1500);
+}
+async function flushRemote(){
+  if(!remote.ref || remote.writing || !remote.dirty) return;
+  clearTimeout(remote.timer);
+  remote.writing = true; remote.dirty = false;
+  try{ await remote.ref.set({json:JSON.stringify(snapshotState()), savedAt}); }
+  catch(e){
+    const code = e && e.code;
+    if(["invalid_argument","not_granted","revoked","capability_disabled","capability_removed"].includes(code)){ remote.ref = null; remote.mode = "local"; updateSyncNote(); }
+    else remote.dirty = true;
+  }
+  finally{
+    remote.writing = false;
+    if(remote.dirty && remote.ref) remote.timer = setTimeout(flushRemote, 3000);
+  }
+}
+function updateSyncNote(){
+  const el = document.getElementById("sync");
+  if(!el) return;
+  el.textContent = remote.mode === "account"
+    ? "Прогресс сохраняется в вашем аккаунте Claude и доступен с любого устройства"
+    : "Прогресс сохраняется в этом браузере";
+}
+function validRound(saved){
+  const r = saved && saved.round;
+  return !!(saved && saved.v === DATA_V && r && Array.isArray(r.queue) && r.queue.length && r.queue.every(n => ALL.includes(n)) && typeof r.idx === "number");
+}
+function applyState(saved){
+  if(saved && saved.status && typeof saved.status === "object") prog.status = saved.status;
+  if(saved && saved.varPref && typeof saved.varPref === "object"){ for(const k in VARPREF) delete VARPREF[k]; Object.assign(VARPREF, saved.varPref); }
+  if(validRound(saved)){
+    round = saved.round; round.res = round.res && typeof round.res === "object" ? round.res : {};
+    roundNo = saved.roundNo || round.no || 1;
+  }
+  savedAt = (saved && saved.savedAt) || 0;
+}
+async function initRemote(){
+  try{
+    let tries = 0;
+    while(!(window.claude && typeof window.claude.use === "function") && tries < 15){ await new Promise(r => setTimeout(r, 200)); tries++; }
+    if(!(window.claude && typeof window.claude.use === "function")) return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!db || !user) return;
+    const id = await user.id();
+    if(!id) return;
+    const ref = db.doc("data/users/" + id + "/" + TEST.remoteDoc);
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej({code:"timeout"}), 10000))]);
+    remote.ref = ref; remote.mode = "account";
+    let st = null;
+    if(snap.exists){ try{ st = JSON.parse(snap.data().json); }catch(e){ st = null; } }
+    const remoteAt = (st && st.savedAt) || 0;
+    if(st && remoteAt > savedAt){
+      Object.keys(browseSt).forEach(k => delete browseSt[k]);
+      applyState(st);
+      try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
+      view = round.idx >= round.queue.length ? "summary" : "test";
+      rerender();
+    } else if(savedAt > remoteAt){ remote.dirty = true; flushRemote(); }
+    updateSyncNote();
+  }catch(e){ remote.ref = null; remote.mode = "local"; updateSyncNote(); }
+}
+function load(){ try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
+function toTop(){ try{ window.scrollTo({top:0, behavior:"auto"}); }catch(e){ window.scrollTo(0, 0); } }
+
+/* ---------- Круги ---------- */
+function makeRound(kind, queue, name, sql){ roundNo += 1; return {no:roundNo, kind, name, sql, queue, idx:0, res:{}}; }
+function startRound(kind, queue, name, sql){
+  round = makeRound(kind, queue, name, sql);
+  view = "test"; menuConfirm = false;
+  save(); rerender(); toTop();
+}
+function prepKey(k){ const st = prepare(keyQ(k), keyVar(k)); st.key = k; return st; }
+function getSt(n){ if(!round.res[n]) round.res[n] = prepKey(n); return round.res[n]; }
+function counts(){
+  let ok = 0, bad = 0;
+  for(const n of round.queue){ const s = round.res[n]; if(s && s.done){ if(s.ok) ok++; else bad++; } }
+  return {ok, bad, left:round.queue.length - ok - bad};
+}
+function statusCounts(){
+  let ok = 0, bad = 0;
+  for(const n of ALL){ if(prog.status[n] === "ok") ok++; else if(prog.status[n] === "bad") bad++; }
+  return {ok, bad, none:ALL.length - ok - bad};
+}
+function sectionQueue(k){ const s = SECT[k]; return ALL.filter(x => { const n = parseInt(x, 10); return n >= s.from && n <= s.to; }); }
+
+/* ---------- Действия ---------- */
+function switchVar(q, mode, v){
+  VARPREF[q.n] = v;
+  const ns = prepare(q, v);
+  if(mode === "round") round.res[q.n] = ns; else browseSt[q.n] = ns;
+  save(); rerender();
+}
+function doCheck(q, st, mode){
+  const it = itOf(q, st);
+  if(st.done || !complete(it, st)) return;
+  st.ok = grade(it, st); st.done = true;
+  prog.status[st.key] = st.ok ? "ok" : "bad";
+  save(); rerender(); afterAnswer(mode);
+}
+function doGiveUp(q, st, mode){
+  if(st.done) return;
+  st.done = true; st.ok = false; st.gave = true;
+  if(mode === "round") prog.status[st.key] = "bad";
+  save(); rerender(); afterAnswer(mode);
+}
+function afterAnswer(mode){
+  const sec = mode === "round" ? "#v-test" : "#v-view";
+  const fb = document.querySelector(sec + " .fb");
+  if(fb) fb.scrollIntoView({block:"nearest", behavior:reduceMotion ? "auto" : "smooth"});
+  const nx = document.querySelector(sec + " .btn-next");
+  if(nx) nx.focus({preventScroll:true});
+}
+function goNext(){
+  round.idx += 1;
+  if(round.idx >= round.queue.length){ round.idx = round.queue.length; view = "summary"; }
+  save(); rerender(); toTop();
+}
+function goTo(i){ round.idx = i; view = "test"; save(); rerender(); toTop(); }
+function openView(n){
+  if(view === "test" || view === "summary") back = view;
+  viewN = n; view = "view"; rerender(); toTop();
+}
+function openList(){
+  if(view === "test" || view === "summary") back = view;
+  view = "list"; rerender(); toTop();
+}
+function openMenu(){
+  if(view === "test" || view === "summary") back = view;
+  view = "menu"; menuConfirm = false; rerender(); toTop();
+}
+function returnBack(){ view = back; rerender(); toTop(); }
+const backLabel = () => back === "summary" ? "← Вернуться к итогам круга" : "← Вернуться к тесту";
+
+/* ---------- Карточка вопроса ---------- */
+function renderExtra(x){
+  const tbl = (cap, head, rows) => h("div", {class:"tbl-wrap"},
+    h("table", {class:"data"}, h("caption", null, cap),
+      h("thead", null, h("tr", null, head.map(c => h("th", {scope:"col"}, c)))),
+      h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", null, String(c))))))));
+  if(x.kind === "ab") return h("div", {class:"tables"}, tbl("Таблица A", ["Таб. №", "Фамилия"], x.A), tbl("Таблица B", ["Таб. №", "Фамилия"], x.B));
+  if(x.kind === "sql") return h("div", {class:"extra"}, x.schema ? h("p", {class:"schema"}, x.schema) : null, h("pre", {class:"sql"}, x.sql));
+  if(x.kind === "emp") return h("div", {class:"extra"},
+    tbl("Сотрудники", ["Фамилия", "Должность", "Подразделение", "Зарплата"], x.rows.map(r => [r[0], r[1], r[2], r[3].toLocaleString("ru-RU")])),
+    h("pre", {class:"sql"}, x.sql));
+  return null;
+}
+function renderChoice(it, st){
+  const single = it.t === "s";
+  const list = h("div", {class:"opts" + (single ? " single" : ""), role:single ? "radiogroup" : "group"});
+  st.ord.forEach(i => {
+    const o = it.o[i];
+    const sel = single ? st.sel === i : st.sel.includes(i);
+    let cls = "opt" + (sel && !st.done ? " sel" : ""), tag = null;
+    if(st.done){
+      if(o.ok === true && sel) cls += " good";
+      else if(o.ok === true){ cls += single ? " good" : " missed"; tag = single ? "верный ответ" : "нужно было отметить"; }
+      else if(o.ok === false && sel){ cls += " wrong"; tag = single ? "ваш ответ" : "лишний вариант"; }
+      else if(o.ok === "maybe"){ cls += " maybe"; tag = "спорный вариант, при проверке не учитывается"; }
+      else cls += " dim";
+    }
+    list.append(h("button", {class:cls, type:"button", role:single ? "radio" : "checkbox", "aria-checked":String(sel), disabled:st.done || null,
+      onclick:() => { if(single) st.sel = i; else st.sel = sel ? st.sel.filter(x => x !== i) : st.sel.concat(i); rerender(); }},
+      h("span", {class:"box", "aria-hidden":"true"}), h("span", null, o.t), tag ? h("span", {class:"opt-tag"}, tag) : null));
+  });
+  return list;
+}
+function renderOrder(it, st){
+  const wrap = h("div", {class:"ord"});
+  const ans = h("ol", {class:"ord-ans"});
+  st.sel.forEach((itemIdx, pos) => {
+    let cls = "ord-item";
+    if(st.done) cls += itemIdx === pos ? " good" : " wrong";
+    ans.append(h("li", null, h("button", {class:cls, type:"button", disabled:st.done || null, "aria-label":`Убрать: ${it.items[itemIdx]}`,
+      onclick:() => { st.sel.splice(pos, 1); rerender(); }},
+      h("span", {class:"ord-n"}, pos + 1), h("span", null, it.items[itemIdx]))));
+  });
+  if(!st.sel.length) ans.append(h("li", {class:"ord-empty"}, "Здесь появится ваш порядок"));
+  wrap.append(h("div", {class:"blabel"}, "Ваш порядок"), ans);
+  const rest = st.pool.filter(i => !st.sel.includes(i));
+  if(!st.done && rest.length){
+    const pool = h("div", {class:"ord-pool"});
+    rest.forEach(i => pool.append(h("button", {class:"chip-opt", type:"button", onclick:() => { st.sel.push(i); rerender(); }}, it.items[i])));
+    wrap.append(h("div", {class:"blabel"}, "Варианты"), pool);
+  }
+  return wrap;
+}
+function renderMatch(it, st){
+  const wrap = h("div", {class:"ord"});
+  const legend = h("ol", {class:"legend"});
+  st.right.forEach((pi, k) => legend.append(h("li", null, h("span", {class:"let"}, LET[k]), h("span", null, rightText(it, pi)))));
+  const rows = h("div", {class:"match"});
+  st.left.forEach((li, i) => {
+    const chosen = st.sel[i], correctK = st.right.indexOf(li);
+    let cls = "mrow";
+    if(st.done) cls += chosen === correctK ? " good" : " wrong";
+    const chips = h("div", {class:"lets", role:"radiogroup", "aria-label":it.pairs[li][0]});
+    st.right.forEach((pi, k) => chips.append(h("button", {type:"button",
+      class:"letbtn" + (chosen === k ? " sel" : "") + (st.done && k === correctK && chosen !== k ? " right" : ""),
+      role:"radio", "aria-checked":String(chosen === k), disabled:st.done || null,
+      onclick:() => { st.sel[i] = k; rerender(); }}, LET[k])));
+    rows.append(h("div", {class:cls},
+      h("div", {class:"mleft"}, it.pairs[li][0], st.done && chosen !== correctK ? h("span", {class:"mfix"}, "верно: " + LET[correctK]) : null),
+      chips));
+  });
+  wrap.append(h("div", {class:"blabel"}, "Варианты"), legend, h("div", {class:"blabel"}, "Сопоставьте"), rows);
+  return wrap;
+}
+function renderInput(q, it, st, mode){
+  const inp = h("input", {class:"inp", id:`ans-${mode}-${st.key}`, type:"text", inputmode:it.t === "n" ? "numeric" : null,
+    autocomplete:"off", spellcheck:"false", value:st.sel, disabled:st.done || null, "aria-label":"Ваш ответ",
+    placeholder:it.t === "n" ? "Число" : "Ваш ответ"});
+  inp.addEventListener("input", () => {
+    st.sel = inp.value;
+    const b = inp.closest(".card").querySelector(".btn-check");
+    if(b) b.disabled = !complete(it, st);
+  });
+  inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); if(complete(it, st)) doCheck(q, st, mode); } });
+  return inp;
+}
+function renderFeedback(q, it, st){
+  const box = h("div", {class:"fb", role:"status"});
+  box.append(h("div", {class:"fb-v"}, st.gave ? "Правильный ответ" : (st.ok ? "Верно" : "Неверно")));
+  if(q.alt) box.append(h("p", {class:"var-src"}, st.variant === "file" ? "Проверено по варианту из файла «" + TEST.file + "»." : "Проверено по варианту, который составил Claude по лекциям."));
+  if(it.t === "o"){
+    const ol = h("ol", {class:"fb-list"}); it.items.forEach(s => ol.append(h("li", null, s)));
+    box.append(h("div", {class:"fb-h"}, "Правильный порядок"), ol);
+  }
+  if(it.t === "p"){
+    const g = h("div", {class:"fb-pairs"});
+    st.left.forEach(li => g.append(h("div", {class:"fb-pair"}, h("span", {class:"l"}, it.pairs[li][0]), h("span", {class:"arrow"}, "→"), h("span", null, it.pairs[li][1]))));
+    box.append(h("div", {class:"fb-h"}, "Правильные пары"), g);
+  }
+  if(it.t === "x" || it.t === "n") box.append(h("div", {class:"fb-h"}, "Ответ"), h("p", {class:"fb-ans"}, String(it.ans)));
+  box.append(h("div", {class:"fb-h"}, "Пояснение"), h("p", {class:"fb-ex"}, it.ex));
+  if(q.alt){
+    const other = st.variant === "file" ? q : q.altFull;
+    box.append(h("div", {class:"fb-h"}, st.variant === "file" ? "Ответ в варианте Claude (по лекциям)" : "Ответ в варианте из файла «" + TEST.file + "»"),
+      h("p", {class:"fb-ex"}, answerText(other)),
+      h("div", {class:"fb-h"}, "Почему варианты расходятся"), h("p", {class:"fb-ex"}, q.altNote));
+  }
+  return box;
+}
+function renderCard(q, st, mode){
+  const it = itOf(q, st);
+  const card = h("article", {class:"card" + (st.done && !st.gave ? (st.ok ? " is-ok" : " is-bad") : (st.done ? " is-bad" : ""))});
+  card.append(h("div", {class:"qmeta"}, h("span", {class:"qnum"}, "№ " + parseInt(st.key, 10)), h("span", {class:"tag"}, TYPE[it.t]), q.alt ? h("span", {class:"tag tag-var"}, varName(st.key) + " · 1 из 2".replace("1", keyVar(st.key) === "file" ? "1" : "2")) : null, h("span", null, SECT[q.sec].name)));
+  card.append(h("h2", {class:"qtext"}, it.q));
+  if(q.alt){
+    const isFile = st.variant === "file";
+    card.append(h("div", {class:"variant"},
+      h("div", {class:"var-h"}, "Ответы в файле и у Claude расходятся — этот вопрос нужно пройти в двух вариантах."),
+      h("p", {class:"var-src"}, isFile ? "Вариант 1 из 2 — из файла «" + TEST.file + "»: правильный ответ взят из файла, варианты-ловушки добавил Claude." : "Вариант 2 из 2 — составил Claude по лекциям из архива: и варианты, и правильный ответ.")));
+  }
+  if(it.extra) card.append(renderExtra(it.extra));
+  if(!st.done) card.append(h("p", {class:"hint"}, HINT[it.t]));
+  if(it.t === "s" || it.t === "m") card.append(renderChoice(it, st));
+  else if(it.t === "o") card.append(renderOrder(it, st));
+  else if(it.t === "p") card.append(renderMatch(it, st));
+  else card.append(renderInput(q, it, st, mode));
+  const acts = h("div", {class:"actions"});
+  if(!st.done){
+    acts.append(h("button", {class:"btn primary btn-check", type:"button", disabled:!complete(it, st) || null, onclick:() => doCheck(q, st, mode)}, "Проверить"));
+    acts.append(h("button", {class:"btn", type:"button", onclick:() => doGiveUp(q, st, mode)}, mode === "round" ? "Не знаю — показать ответ" : "Показать ответ"));
+    card.append(acts);
+  } else if(mode === "view"){
+    acts.append(h("button", {class:"btn btn-next", type:"button", onclick:() => { browseSt[st.key] = prepKey(st.key); rerender(); }}, "Ответить ещё раз"));
+    card.append(acts);
+  }
+  if(st.done) card.append(renderFeedback(q, it, st));
+  return card;
+}
+
+/* ---------- Экраны ---------- */
+function renderHeader(){
+  $("#round-name").textContent = `Круг ${round.no} · ${round.name}`;
+  $("#round-sql").textContent = round.sql;
+  const c = counts(), len = round.queue.length;
+  $("#round-stats").replaceChildren(
+    h("span", {class:"stat"}, "вопрос ", h("b", null, Math.min(round.idx + 1, len)), " из ", h("b", null, len)),
+    h("span", {class:"stat ok"}, "верно ", h("b", null, c.ok)),
+    h("span", {class:"stat bad"}, "ошибок ", h("b", null, c.bad)));
+  const strip = $("#strip"); strip.replaceChildren();
+  round.queue.forEach((n, i) => {
+    const s = round.res[n];
+    let cls = "seg";
+    if(s && s.done) cls += s.ok ? " ok" : " bad";
+    if(i === round.idx && view === "test") cls += " cur";
+    strip.append(h("button", {class:cls, type:"button", title:`№ ${keyLabel(n)}`, "aria-label":`Перейти к вопросу ${keyLabel(n)}`, onclick:() => goTo(i)}));
+  });
+  $("#btn-list").setAttribute("aria-pressed", String(view === "list"));
+  $("#btn-menu").setAttribute("aria-pressed", String(view === "menu"));
+}
+function renderTest(){
+  const v = $("#v-test"); v.replaceChildren();
+  const n = round.queue[round.idx], q = keyQ(n), st = getSt(n);
+  v.append(renderCard(q, st, "round"));
+  const last = round.idx === round.queue.length - 1;
+  v.append(h("div", {class:"qnav"},
+    h("button", {class:"btn ghost", type:"button", disabled:round.idx === 0 || null, onclick:() => goTo(round.idx - 1)}, "← Назад"),
+    h("span", {class:"pos"}, `${round.idx + 1} / ${round.queue.length}`),
+    st.done
+      ? h("button", {class:"btn primary btn-next", type:"button", onclick:goNext}, last ? "К итогам круга →" : "Дальше →")
+      : h("button", {class:"btn ghost", type:"button", onclick:goNext}, last ? "Пропустить, к итогам →" : "Пропустить →")));
+}
+function qRow(n, label){
+  const q = keyQ(n), s = prog.status[n];
+  return h("button", {class:"row" + (s === "ok" ? " ok" : s === "bad" ? " bad" : ""), type:"button", onclick:() => openView(n)},
+    h("span", {class:"num"}, parseInt(n, 10)), h("span", {class:"rt"}, q.alt ? `(${varName(n)}) ${q.q}` : q.q), h("span", {class:"rk"}, label || TYPE_SHORT[typeOf(q)]));
+}
+function renderSummary(){
+  const v = $("#v-summary"); v.replaceChildren();
+  const c = counts(), total = round.queue.length;
+  const again = round.queue.filter(n => { const s = round.res[n]; return !s || !s.done || !s.ok; });
+  const wrongN = c.bad, skipN = c.left;
+  const pOk = total ? c.ok / total * 100 : 0, pBad = total ? c.bad / total * 100 : 0;
+  const panel = h("div", {class:"panel"},
+    h("h1", {class:"h1"}, `Круг ${round.no} пройден`),
+    h("div", {class:"score"}, c.ok, h("small", null, `из ${total} верно`)),
+    h("div", {class:"bar", "aria-hidden":"true"}, h("span", {class:"b-ok", style:`width:${pOk}%`}), h("span", {class:"b-bad", style:`width:${pBad}%`})),
+    h("p", {class:"muted"}, `Ошибок: ${wrongN}. Пропущено: ${skipN}.`));
+  const acts = h("div", {class:"actions"});
+  if(again.length){
+    acts.append(h("button", {class:"btn primary", type:"button", onclick:() => startRound("retry", again, `Повтор ошибок круга ${round.no} (${again.length})`, "SELECT * FROM Вопросы WHERE Ответ <> 'верно' OR Ответ IS NULL")},
+      `Пройти заново неверные (${again.length})`));
+  } else {
+    panel.append(h("p", {class:"muted"}, "Все вопросы этого круга отвечены верно. Для закрепления пройдите весь тест вперемешку."));
+  }
+  acts.append(h("button", {class:"btn", type:"button", onclick:() => startRound("shuffle", shuffleGrouped(ALL), "Весь тест вперемешку", "SELECT * FROM Вопросы -- случайный порядок")}, "Весь тест вперемешку"));
+  acts.append(h("button", {class:"btn ghost", type:"button", onclick:() => goTo(round.queue.length - 1)}, "← К последнему вопросу"));
+  panel.append(acts);
+  v.append(h("div", {class:"stack"}, panel,
+    again.length ? h("div", {class:"stack"},
+      h("div", {class:"sec-h"}, "Вопросы для повторения — нажмите, чтобы посмотреть ответ"),
+      h("div", {class:"rows"}, again.map(n => { const s = round.res[n]; return qRow(n, s && s.done ? "ошибка" : "пропущен"); }))) : null));
+}
+function renderListRows(host){
+  host.replaceChildren();
+  const qn = norm(listQ);
+  let shown = 0;
+  for(let k = 1; k < SECT.length; k++){
+    const items = sectionQueue(k).filter(n => {
+      const s = prog.status[n];
+      if(listFilter === "bad" && s !== "bad") return false;
+      if(listFilter === "ok" && s !== "ok") return false;
+      if(listFilter === "none" && s) return false;
+      if(qn && !norm(keyLabel(n) + " " + (keyQ(n).alt ? varName(n) + " " : "") + keyQ(n).q).includes(qn)) return false;
+      return true;
+    });
+    if(!items.length) continue;
+    shown += items.length;
+    host.append(h("div", {class:"sec-h"}, `${SECT[k].name} · № ${SECT[k].from}–${SECT[k].to}`), h("div", {class:"rows"}, items.map(n => qRow(n))));
+  }
+  if(!shown) host.append(h("p", {class:"muted"}, "Ничего не найдено. Измените фильтр или поисковую строку."));
+}
+function renderList(){
+  const v = $("#v-list"); v.replaceChildren();
+  const sc = statusCounts();
+  const rowsHost = h("div", null);
+  const filters = h("div", {class:"filters", role:"group", "aria-label":"Фильтр"});
+  [["all", "Все", ALL.length], ["bad", "Ошибки", sc.bad], ["none", "Без ответа", sc.none], ["ok", "Верно", sc.ok]].forEach(([k, label, cnt]) =>
+    filters.append(h("button", {class:"fchip", type:"button", "aria-pressed":String(listFilter === k), onclick:() => { listFilter = k; renderList(); }}, `${label} · ${cnt}`)));
+  const search = h("input", {class:"inp", id:"list-search", type:"search", placeholder:"Поиск по тексту или номеру", value:listQ, "aria-label":"Поиск вопроса", autocomplete:"off"});
+  search.addEventListener("input", () => { listQ = search.value; renderListRows(rowsHost); });
+  v.append(h("div", {class:"stack"},
+    h("div", {class:"backbar"}, h("button", {class:"btn primary", type:"button", onclick:returnBack}, backLabel())),
+    h("div", null, h("h1", {class:"h1"}, "Все вопросы"),
+      h("p", {class:"muted"}, `По последнему ответу: верно ${sc.ok}, ошибок ${sc.bad}, без ответа ${sc.none}. Нажмите на вопрос, чтобы открыть его; текущий круг при этом не меняется.`)),
+    filters, search, rowsHost));
+  renderListRows(rowsHost);
+}
+function renderView(){
+  const v = $("#v-view"); v.replaceChildren();
+  const q = keyQ(viewN);
+  if(!browseSt[viewN]) browseSt[viewN] = prepKey(viewN);
+  const st = browseSt[viewN];
+  const i = ALL.indexOf(viewN);
+  v.append(h("div", {class:"stack"},
+    h("div", {class:"backbar"},
+      h("button", {class:"btn primary", type:"button", onclick:returnBack}, backLabel()),
+      h("button", {class:"btn ghost", type:"button", onclick:openList}, "Все вопросы")),
+    h("p", {class:"note"}, "Режим просмотра: ответ здесь не влияет на текущий круг теста."),
+    renderCard(q, st, "view"),
+    h("div", {class:"qnav"},
+      h("button", {class:"btn ghost", type:"button", disabled:i === 0 || null, onclick:() => { viewN = ALL[i - 1]; rerender(); toTop(); }}, i > 0 ? `← № ${keyLabel(ALL[i - 1])}` : "←"),
+      h("span", {class:"pos"}, `${i + 1} из ${ALL.length}`),
+      h("button", {class:"btn ghost", type:"button", disabled:i === ALL.length - 1 || null, onclick:() => { viewN = ALL[i + 1]; rerender(); toTop(); }}, i < ALL.length - 1 ? `№ ${keyLabel(ALL[i + 1])} →` : "→"))));
+}
+function menuItem(title, desc, sql, onclick, disabled){
+  return h("button", {class:"menu-item", type:"button", disabled:disabled || null, onclick},
+    h("span", {class:"mi-t"}, title), h("span", {class:"mi-d"}, desc), sql ? h("span", {class:"mi-sql"}, sql) : null);
+}
+function renderMenu(){
+  const v = $("#v-menu"); v.replaceChildren();
+  const sc = statusCounts();
+  const notOk = ALL.filter(n => prog.status[n] !== "ok");
+  const bad = ALL.filter(n => prog.status[n] === "bad");
+  const list = h("div", {class:"menu-list"},
+    menuItem("Весь тест по порядку", testCounts(), "SELECT * FROM Вопросы ORDER BY Номер", () => startRound("all", ALL.slice(), "Весь тест по порядку", "SELECT * FROM Вопросы ORDER BY Номер")),
+    menuItem("Весь тест вперемешку", `${ALL.length} заданий в случайном порядке`, "SELECT * FROM Вопросы -- случайный порядок", () => startRound("shuffle", shuffleGrouped(ALL), "Весь тест вперемешку", "SELECT * FROM Вопросы -- случайный порядок")),
+    menuItem("Только ошибки", bad.length ? `${bad.length} ${plural(bad.length, "вопрос", "вопроса", "вопросов")} с последним неверным ответом` : "Ошибок пока нет", "SELECT * FROM Вопросы WHERE Ответ = 'неверно'",
+      () => startRound("bad", bad, `Только ошибки (${bad.length})`, "SELECT * FROM Вопросы WHERE Ответ = 'неверно'"), !bad.length),
+    menuItem("Всё, что ещё не отвечено верно", notOk.length ? `${notOk.length} ${plural(notOk.length, "вопрос", "вопроса", "вопросов")}` : "Все задания отвечены верно", "SELECT * FROM Вопросы WHERE Ответ IS NULL OR Ответ = 'неверно'",
+      () => startRound("notok", notOk, `Не отвеченные верно (${notOk.length})`, "SELECT * FROM Вопросы WHERE Ответ IS NULL OR Ответ = 'неверно'"), !notOk.length));
+  for(let k = 1; k < SECT.length; k++){
+    const s = SECT[k], qq = sectionQueue(k);
+    const sql = `SELECT * FROM Вопросы WHERE Номер BETWEEN ${s.from} AND ${s.to}`;
+    list.append(menuItem(s.name, `${qq.length} ${plural(qq.length, "вопрос", "вопроса", "вопросов")}, № ${s.from}–${s.to}`, sql, () => startRound("sec", qq, s.name, sql)));
+  }
+  const reset = menuConfirm
+    ? h("div", {class:"confirm"}, h("span", null, "Сбросить ответы по всем вопросам теста " + TEST.id + " и начать заново? Прогресс другого теста не изменится."),
+        h("button", {class:"btn primary", type:"button", onclick:() => { prog.status = {}; roundNo = 0; Object.keys(browseSt).forEach(k => delete browseSt[k]); startRound("all", ALL.slice(), "Весь тест по порядку", "SELECT * FROM Вопросы ORDER BY Номер"); }}, "Да, сбросить"),
+        h("button", {class:"btn", type:"button", onclick:() => { menuConfirm = false; renderMenu(); }}, "Отмена"))
+    : h("button", {class:"btn ghost", type:"button", onclick:() => { menuConfirm = true; renderMenu(); }}, "Сбросить весь прогресс");
+  v.append(h("div", {class:"stack"},
+    h("div", {class:"backbar"}, h("button", {class:"btn primary", type:"button", onclick:returnBack}, backLabel())),
+    h("div", null, h("h1", {class:"h1"}, "Новый круг"),
+      h("p", {class:"muted"}, `Текущий круг заменится новым, общий прогресс сохранится. Сейчас верно отвечено ${sc.ok} из ${ALL.length} заданий.`)),
+    list,
+    Object.keys(TESTS).length > 1 ? h("div", {class:"sec-h"}, "Другой тест · прогресс каждого теста хранится отдельно") : null,
+    h("div", {class:"menu-list"}, Object.values(TESTS).filter(t => t.id !== TEST.id).map(t =>
+      menuItem(`Перейти: ${t.short}`, `${t.title}, ${t.range}`, null, () => switchTest(t.id)))),
+    h("div", null, reset)));
+}
+function rerender(){
+  if(view === "test" && round.idx >= round.queue.length) view = "summary";
+  for(const k of ["test", "summary", "list", "view", "menu"]) $("#v-" + k).hidden = k !== view;
+  renderHeader();
+  ({test:renderTest, summary:renderSummary, list:renderList, view:renderView, menu:renderMenu})[view]();
+}
+
+/* ---------- Выбор теста: шапка и переключение ---------- */
+const ALT_N = Q.filter(q => q.alt).length;
+function testCounts(){
+  return `${Q.length} ${plural(Q.length, "вопрос", "вопроса", "вопросов")}`;
+}
+function testSub(){
+  return `Главы 7–10 · ${Q.length} вопросов · по пособию Е. А. Герман «Основы теоретической инноватики»`;
+}
+async function switchTest(id){
+  if(id === TEST.id || !TESTS[id]) return;
+  save();
+  try{ await Promise.race([flushRemote(), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
+  try{ localStorage.setItem(TEST_PREF, id); }catch(e){}
+  try{ history.replaceState(null, "", "#t" + id); }catch(e){ location.hash = "t" + id; }
+  location.reload();
+}
+function renderTestSwitch(){
+  const box = document.getElementById("test-switch");
+  if(!box) return;
+  if(Object.keys(TESTS).length < 2){ box.hidden = true; return; }
+  box.replaceChildren(...Object.values(TESTS).map(t => h("button", {class:"tsw", type:"button", "aria-pressed":String(t.id === TEST.id),
+    title:`${t.title}, ${t.range}`, onclick:() => switchTest(t.id)}, t.short)));
+}
+
+/* ---------- Запуск ---------- */
+function boot(){
+  document.title = "Тренажёр по теоретической инноватике · " + TEST.short;
+  const sub = document.getElementById("brand-sub");
+  if(sub) sub.textContent = testSub();
+  renderTestSwitch();
+  window.addEventListener("hashchange", () => { if(pickTest() !== TEST.id) location.reload(); });
+  const saved = load();
+  applyState(saved);
+  if(!round) round = makeRound("all", ALL.slice(), "Весь тест по порядку", "SELECT * FROM Вопросы ORDER BY Номер");
+  view = round.idx >= round.queue.length ? "summary" : "test";
+  $("#btn-list").addEventListener("click", () => view === "list" ? returnBack() : openList());
+  $("#btn-menu").addEventListener("click", () => view === "menu" ? returnBack() : openMenu());
+  document.addEventListener("keydown", e => {
+    if(e.key !== "Enter" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const tag = (e.target && e.target.tagName || "").toLowerCase();
+    if(tag === "button" || tag === "input" || tag === "textarea" || tag === "a") return;
+    if(view !== "test") return;
+    const n = round.queue[round.idx], q = keyQ(n), st = getSt(n);
+    e.preventDefault();
+    if(st.done) goNext(); else if(complete(itOf(q, st), st)) doCheck(q, st, "round");
+  });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flushRemote(); });
+  window.addEventListener("pagehide", () => flushRemote());
+  rerender();
+  updateSyncNote();
+  initRemote();
+}
+boot();
+</script>
+</html>
