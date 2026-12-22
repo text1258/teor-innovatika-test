@@ -1,4 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.lt{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px}.lab{font-weight:600}.chip-opt{text-align:left}.fb-key{margin:0}
+</style>
 <title>Тренажёр по теоретической инноватике</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -352,7 +353,7 @@ const HINT = {
   s:"Выберите один вариант.",
   m:"Отметьте все верные варианты.",
   o:"Нажимайте варианты в нужном порядке. Нажатие на пункт в вашем списке убирает его.",
-  p:"Для каждой строки выберите букву из списка вариантов.",
+  p:"Для каждой буквы выберите цифру из списка вариантов.",
   x:"Введите слово или короткую фразу и нажмите «Проверить».",
   n:"Введите число и нажмите «Проверить»."
 };
@@ -687,10 +688,26 @@ function renderExtra(x){
     h("pre", {class:"sql"}, x.sql));
   return null;
 }
+const LOWL = "абвгдежзиклмн";
+/* сохранённые круги со старым порядком приводим к порядку Word-теста */
+function fixOrder(it, st){
+  if(it.ord && st.ord) st.ord = it.ord.slice();
+  if(it.pool && st.pool) st.pool = it.pool.slice();
+  if(it.t === "p" && it.right && (st.right.join() !== it.right.join() || st.left.join() !== it.left.join())){
+    const sel = it.left.map(li => { const k = st.sel[st.left.indexOf(li)]; return k == null || k < 0 ? k : it.right.indexOf(st.right[k]); });
+    st.left = it.left.slice(); st.right = it.right.slice(); st.sel = sel;
+  }
+}
+function keyText(it, st){
+  if(it.t === "s" || it.t === "m") return st.ord.map((i, k) => it.o[i].ok === true ? LOWL[k] : null).filter(Boolean).join(", ");
+  if(it.t === "o") return it.items.map((_, i) => LOWL[st.pool.indexOf(i)]).join(", ");
+  if(it.t === "p") return st.left.map((li, i) => LET[i] + " – " + (st.right.indexOf(li) + 1)).join(", ");
+  return "";
+}
 function renderChoice(it, st){
   const single = it.t === "s";
   const list = h("div", {class:"opts" + (single ? " single" : ""), role:single ? "radiogroup" : "group"});
-  st.ord.forEach(i => {
+  st.ord.forEach((i, pos) => {
     const o = it.o[i];
     const sel = single ? st.sel === i : st.sel.includes(i);
     let cls = "opt" + (sel && !st.done ? " sel" : ""), tag = null;
@@ -703,7 +720,7 @@ function renderChoice(it, st){
     }
     list.append(h("button", {class:cls, type:"button", role:single ? "radio" : "checkbox", "aria-checked":String(sel), disabled:st.done || null,
       onclick:() => { if(single) st.sel = i; else st.sel = sel ? st.sel.filter(x => x !== i) : st.sel.concat(i); rerender(); }},
-      h("span", {class:"box", "aria-hidden":"true"}), h("span", null, o.t), tag ? h("span", {class:"opt-tag"}, tag) : null));
+      h("span", {class:"box", "aria-hidden":"true"}), h("span", {class:"lt"}, h("span", {class:"lab"}, LOWL[pos] + ")"), h("span", null, o.t)), tag ? h("span", {class:"opt-tag"}, tag) : null));
   });
   return list;
 }
@@ -715,14 +732,14 @@ function renderOrder(it, st){
     if(st.done) cls += itemIdx === pos ? " good" : " wrong";
     ans.append(h("li", null, h("button", {class:cls, type:"button", disabled:st.done || null, "aria-label":`Убрать: ${it.items[itemIdx]}`,
       onclick:() => { st.sel.splice(pos, 1); rerender(); }},
-      h("span", {class:"ord-n"}, pos + 1), h("span", null, it.items[itemIdx]))));
+      h("span", {class:"ord-n"}, pos + 1), h("span", {class:"lt"}, h("span", {class:"lab"}, LOWL[st.pool.indexOf(itemIdx)] + ")"), h("span", null, it.items[itemIdx])))));
   });
   if(!st.sel.length) ans.append(h("li", {class:"ord-empty"}, "Здесь появится ваш порядок"));
   wrap.append(h("div", {class:"blabel"}, "Ваш порядок"), ans);
   const rest = st.pool.filter(i => !st.sel.includes(i));
   if(!st.done && rest.length){
     const pool = h("div", {class:"ord-pool"});
-    rest.forEach(i => pool.append(h("button", {class:"chip-opt", type:"button", onclick:() => { st.sel.push(i); rerender(); }}, it.items[i])));
+    rest.forEach(i => pool.append(h("button", {class:"chip-opt", type:"button", onclick:() => { st.sel.push(i); rerender(); }}, h("span", {class:"lt"}, h("span", {class:"lab"}, LOWL[st.pool.indexOf(i)] + ")"), h("span", null, it.items[i])))));
     wrap.append(h("div", {class:"blabel"}, "Варианты"), pool);
   }
   return wrap;
@@ -730,7 +747,7 @@ function renderOrder(it, st){
 function renderMatch(it, st){
   const wrap = h("div", {class:"ord"});
   const legend = h("ol", {class:"legend"});
-  st.right.forEach((pi, k) => legend.append(h("li", null, h("span", {class:"let"}, LET[k]), h("span", null, rightText(it, pi)))));
+  st.right.forEach((pi, k) => legend.append(h("li", null, h("span", {class:"let"}, (k + 1) + "."), h("span", null, rightText(it, pi)))));
   const rows = h("div", {class:"match"});
   st.left.forEach((li, i) => {
     const chosen = st.sel[i], correctK = st.right.indexOf(li);
@@ -740,9 +757,9 @@ function renderMatch(it, st){
     st.right.forEach((pi, k) => chips.append(h("button", {type:"button",
       class:"letbtn" + (chosen === k ? " sel" : "") + (st.done && k === correctK && chosen !== k ? " right" : ""),
       role:"radio", "aria-checked":String(chosen === k), disabled:st.done || null,
-      onclick:() => { st.sel[i] = k; rerender(); }}, LET[k])));
+      onclick:() => { st.sel[i] = k; rerender(); }}, k + 1)));
     rows.append(h("div", {class:cls},
-      h("div", {class:"mleft"}, it.pairs[li][0], st.done && chosen !== correctK ? h("span", {class:"mfix"}, "верно: " + LET[correctK]) : null),
+      h("div", {class:"mleft"}, h("span", {class:"lab"}, LET[i] + "."), " " + it.pairs[li][0], st.done && chosen !== correctK ? h("span", {class:"mfix"}, "верно: " + (correctK + 1)) : null),
       chips));
   });
   wrap.append(h("div", {class:"blabel"}, "Варианты"), legend, h("div", {class:"blabel"}, "Сопоставьте"), rows);
@@ -764,13 +781,14 @@ function renderFeedback(q, it, st){
   const box = h("div", {class:"fb", role:"status"});
   box.append(h("div", {class:"fb-v"}, st.gave ? "Правильный ответ" : (st.ok ? "Зачтено" : "Не зачтено")));
   if(q.alt) box.append(h("p", {class:"var-src"}, st.variant === "file" ? "Проверено по варианту из файла «" + TEST.file + "»." : "Проверено по варианту, который составил Claude по лекциям."));
+  if(keyText(it, st)) box.append(h("p", {class:"fb-key"}, "Ответ: ", h("b", null, keyText(it, st))));
   if(it.t === "o"){
-    const ol = h("ol", {class:"fb-list"}); it.items.forEach(s => ol.append(h("li", null, s)));
+    const ol = h("ol", {class:"fb-list"}); it.items.forEach((s, i) => ol.append(h("li", null, LOWL[st.pool.indexOf(i)] + ") " + s)));
     box.append(h("div", {class:"fb-h"}, "Правильный порядок"), ol);
   }
   if(it.t === "p"){
     const g = h("div", {class:"fb-pairs"});
-    st.left.forEach(li => g.append(h("div", {class:"fb-pair"}, h("span", {class:"l"}, it.pairs[li][0]), h("span", {class:"arrow"}, "→"), h("span", null, it.pairs[li][1]))));
+    st.left.forEach((li, i) => g.append(h("div", {class:"fb-pair"}, h("span", {class:"l"}, LET[i] + ". " + it.pairs[li][0]), h("span", {class:"arrow"}, "→"), h("span", null, (st.right.indexOf(li) + 1) + ". " + it.pairs[li][1]))));
     box.append(h("div", {class:"fb-h"}, "Правильные пары"), g);
   }
   if(it.t === "x" || it.t === "n") box.append(h("div", {class:"fb-h"}, "Ответ"), h("p", {class:"fb-ans"}, String(it.ans)));
@@ -785,6 +803,7 @@ function renderFeedback(q, it, st){
 }
 function renderCard(q, st, mode){
   const it = itOf(q, st);
+  fixOrder(it, st);
   const card = h("article", {class:"card ch" + q.sec + (st.done && !st.gave ? (st.ok ? " is-ok" : " is-bad") : (st.done ? " is-bad" : ""))});
   card.append(h("div", {class:"qmeta"}, h("span", {class:"qnum"}, "№ " + parseInt(st.key, 10)), h("span", {class:"tag"}, TYPE[it.t]), q.alt ? h("span", {class:"tag tag-var"}, varName(st.key) + " · 1 из 2".replace("1", keyVar(st.key) === "file" ? "1" : "2")) : null, h("span", null, SECT[q.sec].name)));
   card.prepend(h("div", {class:"stub", "aria-hidden":"true"}, h("span", {class:"stub-l"}, "Билет"), h("span", {class:"stub-n"}, String(parseInt(st.key, 10)).padStart(2, "0")), h("span", {class:"stub-l"}, "Глава " + (q.sec + 6))));
